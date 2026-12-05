@@ -6,7 +6,7 @@ Issue #262 selects JToon 3.0.2 and Jackson BOM 3.3.0 while retaining
 Java 21 consumers. JToon no longer resolves Blackbird, whose Java 25 floor
 blocked the previous BOM update. Maven and Gradle runtime trees must retain
 this Java 21-compatible intersection. Error Prone 2.53.0 and NullAway 0.14.4
-remain build-only; Maven 3.10.1 and Gradle 9.9.2 leave existing minimums intact.
+remain build-only; Maven 3.10.2 and Gradle 9.9.3 leave existing minimums intact.
 
 Jackson Core 3.3 replaces its bundled Schubfach implementation with the
 MIT-licensed jsoniter-scala number writer and the Apache-2.0 xjb algorithm.
@@ -52,7 +52,7 @@ v1 audit below. These baseline changes ship in version 2.0.0.
 
 - Full JDK 21/25; release 21 bytecode; Maven 3.9.16 minimum and primary Maven 3.10.0.
 - Cognitive Java 1.0.0, NullAway 0.14.2, SpotBugs 4.10.5,
-  SpotBugs Maven 4.10.5.0 and Gradle 6.5.13.
+  SpotBugs Maven 4.10.5.0 and Gradle 6.5.15.
 - Maven Plugin Tools 3.16.0, Central Publishing 0.12.0, Dependency 3.11.0,
   Clean 3.5.0, Resources 3.5.0, Install/Deploy 3.2.0.
 - Gradle Plugin Publish 2.2.1, CycloneDX Gradle 3.5.1, and setup-java 6.1.0.
