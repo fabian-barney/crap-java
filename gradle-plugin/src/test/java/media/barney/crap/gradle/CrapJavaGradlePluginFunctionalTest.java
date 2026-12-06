@@ -26,6 +26,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CrapJavaGradlePluginFunctionalTest {
 
+    // Fixture builds resolve from Maven Central with their own Gradle user home, so they need the
+    // same HTTP 429 resolution retries as gradle-plugin/gradle.properties (Gradle default: 3).
+    private static final String RESOLUTION_RETRIES_ARGUMENT = "-Dorg.gradle.internal.repository.max.tentatives=8";
+
     @TempDir(cleanup = CleanupMode.NEVER)
     Path tempDir;
 
@@ -745,6 +749,7 @@ class CrapJavaGradlePluginFunctionalTest {
         List<String> gradleArguments = new ArrayList<>();
         gradleArguments.add("-Dgradle.user.home=" + tempDir.resolve("publishing-gradle-user-home"));
         gradleArguments.add("-Dorg.gradle.daemon=false");
+        gradleArguments.add(RESOLUTION_RETRIES_ARGUMENT);
         gradleArguments.addAll(List.of(arguments));
         Map<String, String> environment = new HashMap<>(System.getenv());
         environment.remove("MAVEN_CENTRAL_TOKEN_USERNAME");
@@ -760,6 +765,7 @@ class CrapJavaGradlePluginFunctionalTest {
         List<String> gradleArguments = new ArrayList<>();
         gradleArguments.add("-Dgradle.user.home=" + tempDir.resolve("gradle-user-home"));
         gradleArguments.add("-Dorg.gradle.daemon=false");
+        gradleArguments.add(RESOLUTION_RETRIES_ARGUMENT);
         gradleArguments.addAll(List.of(arguments));
         return GradleRunner.create()
                 .withProjectDir(tempDir.toFile())
