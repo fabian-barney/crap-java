@@ -93,7 +93,15 @@ runs:
       run: |
         set -euo pipefail
         # Maven 3.9 (Resolver 1.9) reads aether.connector.*, Maven 3.10 (Resolver 2.0) aether.transport.*.
-        echo "MAVEN_ARGS=${MAVEN_ARGS:+${MAVEN_ARGS} }-Daether.connector.http.retryHandler.count=8 -Daether.transport.http.retryHandler.count=8" >> "$GITHUB_ENV"
+        maven_args="${MAVEN_ARGS:+${MAVEN_ARGS} }-Daether.connector.http.retryHandler.count=8 -Daether.transport.http.retryHandler.count=8"
+        # Multiline env-file syntax with a random delimiter, so newlines in an inherited
+        # MAVEN_ARGS cannot inject further environment variables.
+        delimiter="MAVEN_ARGS_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+        {
+          echo "MAVEN_ARGS<<${delimiter}"
+          printf '%s\n' "$maven_args"
+          echo "$delimiter"
+        } >> "$GITHUB_ENV"
 
     # Save right after verification so later jobs in the same run reuse the archive.
     - name: Cache verified Maven archive
