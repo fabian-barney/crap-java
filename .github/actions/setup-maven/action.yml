@@ -46,11 +46,14 @@ runs:
           echo "${EXPECTED_SHA512}  ${MAVEN_ARCHIVE}" | sha512sum --check --status
         }
         downloaded=false
-        if [[ -f "$MAVEN_ARCHIVE" ]] && ! archive_matches; then
-          echo "::warning::Cached Maven ${MAVEN_VERSION} archive failed SHA-512 verification; downloading it again."
-          rm -f "$MAVEN_ARCHIVE"
-        fi
-        if [[ ! -f "$MAVEN_ARCHIVE" ]]; then
+        if [[ -f "$MAVEN_ARCHIVE" && ! -L "$MAVEN_ARCHIVE" ]] && archive_matches; then
+          echo "Using cached Maven ${MAVEN_VERSION} archive (SHA-512 verified)."
+        else
+          # Anything else restored at the archive path (wrong bytes, directory, symlink) is invalid.
+          if [[ -e "$MAVEN_ARCHIVE" || -L "$MAVEN_ARCHIVE" ]]; then
+            echo "::warning::Cached Maven ${MAVEN_VERSION} archive failed SHA-512 verification; downloading it again."
+            rm -rf -- "$MAVEN_ARCHIVE"
+          fi
           mkdir -p "$(dirname "$MAVEN_ARCHIVE")"
           distribution_urls=(
             "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/${MAVEN_VERSION}/apache-maven-${MAVEN_VERSION}-bin.tar.gz"
@@ -69,7 +72,7 @@ runs:
               break
             fi
             echo "::warning::No SHA-512-verified Maven ${MAVEN_VERSION} archive from ${distribution_url}."
-            rm -f "$MAVEN_ARCHIVE"
+            rm -f -- "$MAVEN_ARCHIVE"
           done
           if [[ "$downloaded" != true ]]; then
             echo "::error::No source provided a Maven ${MAVEN_VERSION} archive matching the pinned SHA-512." >&2
