@@ -52,18 +52,29 @@ runs:
         fi
         if [[ ! -f "$MAVEN_ARCHIVE" ]]; then
           mkdir -p "$(dirname "$MAVEN_ARCHIVE")"
-          # Maven Central answers bursts of parallel CI downloads with HTTP 429. Without
-          # --retry-delay, curl backs off exponentially (1+2+...+64 s, about 2 minutes over
-          # 7 retries) and still honours Retry-After.
-          curl --fail --location --silent --show-error \
-            --retry 7 --retry-all-errors --retry-max-time 120 \
-            --output "$MAVEN_ARCHIVE" \
+          distribution_urls=(
             "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/${MAVEN_VERSION}/apache-maven-${MAVEN_VERSION}-bin.tar.gz"
-          if ! archive_matches; then
-            echo "::error::Downloaded Maven ${MAVEN_VERSION} archive failed SHA-512 verification." >&2
+            "https://dlcdn.apache.org/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.tar.gz"
+            "https://archive.apache.org/dist/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.tar.gz"
+          )
+          for distribution_url in "${distribution_urls[@]}"; do
+            # Maven Central answers bursts of parallel CI downloads with HTTP 429. Without
+            # --retry-delay, curl backs off exponentially (1+2+...+32 s per source) and
+            # honours Retry-After within --retry-max-time. Every source must match the SHA-512.
+            if curl --fail --location --silent --show-error \
+                --retry 6 --retry-all-errors --retry-max-time 120 \
+                --output "$MAVEN_ARCHIVE" "$distribution_url" \
+              && archive_matches; then
+              downloaded=true
+              break
+            fi
+            echo "::warning::No SHA-512-verified Maven ${MAVEN_VERSION} archive from ${distribution_url}."
+            rm -f "$MAVEN_ARCHIVE"
+          done
+          if [[ "$downloaded" != true ]]; then
+            echo "::error::No source provided a Maven ${MAVEN_VERSION} archive matching the pinned SHA-512." >&2
             exit 1
           fi
-          downloaded=true
         fi
         echo "downloaded=${downloaded}" >> "$GITHUB_OUTPUT"
         installation_root="$(mktemp -d "${RUNNER_TEMP}/crap-java-maven.XXXXXX")"
