@@ -955,6 +955,7 @@ jobs:
           problem-matcher: true
           distribution: temurin
           java-version: ${{ matrix.java }}
+          cache: maven
 
       - name: Install Maven ${{ matrix.maven }}
         uses: ./.github/actions/setup-maven
