@@ -52,10 +52,11 @@ runs:
         fi
         if [[ ! -f "$MAVEN_ARCHIVE" ]]; then
           mkdir -p "$(dirname "$MAVEN_ARCHIVE")"
-          # Maven Central answers bursts of parallel CI downloads with HTTP 429. Keep curl's
-          # exponential backoff (no --retry-delay) so it also honours Retry-After.
+          # Maven Central answers bursts of parallel CI downloads with HTTP 429. Without
+          # --retry-delay, curl backs off exponentially (1+2+...+64 s, about 2 minutes over
+          # 7 retries) and still honours Retry-After.
           curl --fail --location --silent --show-error \
-            --retry 6 --retry-all-errors --retry-max-time 120 \
+            --retry 7 --retry-all-errors --retry-max-time 120 \
             --output "$MAVEN_ARCHIVE" \
             "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/${MAVEN_VERSION}/apache-maven-${MAVEN_VERSION}-bin.tar.gz"
           if ! archive_matches; then
