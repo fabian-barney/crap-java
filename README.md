@@ -279,8 +279,7 @@ but GitLab-visible details do not rely on properties.
 
 Version 2.0.0 raises runtime requirements and adopts JToon 3 semantics.
 JSON/JUnit field meanings, CLI options, plugin configuration, text formatting,
-and exit codes retain their 1.x behavior. See [Migrating from 1.x to 2.0.0](MIGRATING.md)
-for the runtime, build-tool, TOON, and metric changes.
+and exit codes retain their 1.x behavior.
 
 Semantic Versioning applies to the user-facing CLI options and their behavior,
 Maven and Gradle plugin configuration, process exit codes, and the JSON, TOON,
@@ -296,8 +295,7 @@ internal and is excluded from the
 binary/source compatibility promise; supported integrations are the CLI and
 the two build plugins.
 
-Historical 1.x releases follow TOON Specification 4.1. Users upgrading from
-0.6.4 should also review the [0.6.4-to-1.0.0 migration notes](MIGRATING.md).
+Historical 1.x releases follow TOON Specification 4.1.
 
 ## Distribution
 
