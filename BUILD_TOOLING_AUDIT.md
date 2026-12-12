@@ -6,8 +6,8 @@ Issue #262 selects JToon 3.0.2 and Jackson BOM 3.3.0 while retaining
 Java 21 consumers. JToon no longer resolves Blackbird, whose Java 25 floor
 blocked the previous BOM update. Maven and Gradle runtime trees must retain
 this Java 21-compatible intersection. Error Prone 2.53.0 and NullAway 0.14.4
-remain build-only; Maven 3.10.2 and Gradle 9.9.3 leave existing minimums intact.
-The SpotBugs Gradle plugin moves from 6.5.13 to 6.5.15. The Gradle 9.9.3 wrapper
+remain build-only; Maven 3.10.3 and Gradle 9.9.4 leave existing minimums intact.
+The SpotBugs Gradle plugin moves from 6.5.13 to 6.5.15. The Gradle 9.9.4 wrapper
 JAR is byte-identical to 9.9.1, so only the wrapper distribution changes.
 setup-java 6.3.0 replaces 6.2.0; it disables the Java problem matcher by
 default, so every workflow sets `problem-matcher: true` to keep annotations.
