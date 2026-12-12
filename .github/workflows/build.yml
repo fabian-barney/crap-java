@@ -944,6 +944,16 @@ jobs:
       matrix:
         maven: [ "3.9.16", "3.10.2" ]
         java: [ "21", "25" ]
+        # Maven 3.10 (Resolver 2) records cached artifacts under the repository ID plus a URL
+        # hash, which Maven 3.9 (Resolver 1.9) does not accept. With the cache every other job
+        # fills, Maven 3.9 would verify each cached artifact against Maven Central again (#270).
+        # Hashing the setup-maven action as well gives the Maven 3.9 legs a cache key of their own;
+        # the Maven 3.10 legs leave cache-dependency-path empty and share the default key.
+        include:
+          - maven: "3.9.16"
+            cache-dependency-path: |
+              **/pom.xml
+              .github/actions/setup-maven/action.yml
 
     steps:
       - name: Checkout
@@ -956,6 +966,7 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
+          cache-dependency-path: ${{ matrix.cache-dependency-path }}
 
       - name: Install Maven ${{ matrix.maven }}
         uses: ./.github/actions/setup-maven
