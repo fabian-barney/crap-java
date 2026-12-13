@@ -1,5 +1,14 @@
 # Build tooling audit
 
+## Maintenance refresh — 2026-12-12
+
+Issue #268 moves primary CI, release builds and the upper tested patches to
+Maven 3.10.3 and Gradle 9.9.4; Maven 3.9.16 and Gradle 8.14.6 remain the
+tested lower boundaries, so existing minimums stay intact. The Gradle 9.9.4
+wrapper JAR is byte-identical to 9.9.1, so only the wrapper distribution
+changes. Gradle Actions move from 6.4.1 to 6.5.0. Gradle 9.9.4 reads the
+retry property in `gradle-plugin/gradle.properties` unchanged from 9.9.3.
+
 ## Maintenance refresh — 2026-11-21
 
 Issue #262 selects JToon 3.0.2 and Jackson BOM 3.3.0 while retaining
