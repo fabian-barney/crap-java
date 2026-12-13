@@ -1,13 +1,22 @@
 # Build tooling audit
 
+## Maintenance refresh — 2026-12-12
+
+Issue #268 moves primary CI, release builds and the upper tested patches to
+Maven 3.10.3 and Gradle 9.9.4; Maven 3.9.16 and Gradle 8.14.6 remain the
+tested lower boundaries, so existing minimums stay intact. The Gradle 9.9.4
+wrapper JAR is byte-identical to 9.9.1, so only the wrapper distribution
+changes. Gradle Actions move from 6.4.1 to 6.5.0. Gradle 9.9.4 reads the
+retry property in `gradle-plugin/gradle.properties` unchanged from 9.9.3.
+
 ## Maintenance refresh — 2026-11-21
 
 Issue #262 selects JToon 3.0.2 and Jackson BOM 3.3.0 while retaining
 Java 21 consumers. JToon no longer resolves Blackbird, whose Java 25 floor
 blocked the previous BOM update. Maven and Gradle runtime trees must retain
 this Java 21-compatible intersection. Error Prone 2.53.0 and NullAway 0.14.4
-remain build-only; Maven 3.10.3 and Gradle 9.9.4 leave existing minimums intact.
-The SpotBugs Gradle plugin moves from 6.5.13 to 6.5.15. The Gradle 9.9.4 wrapper
+remain build-only; Maven 3.10.2 and Gradle 9.9.3 leave existing minimums intact.
+The SpotBugs Gradle plugin moves from 6.5.13 to 6.5.15. The Gradle 9.9.3 wrapper
 JAR is byte-identical to 9.9.1, so only the wrapper distribution changes.
 setup-java 6.3.0 replaces 6.2.0; it disables the Java problem matcher by
 default, so every workflow sets `problem-matcher: true` to keep annotations.
