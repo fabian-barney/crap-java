@@ -8,6 +8,21 @@ on:
 permissions:
   contents: read
 
+env:
+  # Files that key the Maven dependency cache shared by every job on the default Maven version:
+  # the POMs, the setup-maven action that pins that version, and this workflow, which defines what
+  # the build job resolves and primes. A Maven upgrade or a priming change then starts a fresh cache
+  # instead of restoring one that lacks what the new setup needs (#276). Only the build job saves
+  # this cache; every other job restores it read-only, so a partial repository is never saved.
+  # The Maven 3.9 compatibility legs use a different set and keep a cache of their own (#270). Only
+  # the build.yml entry tells the two apart: if this file moves, update the path here and in
+  # release.yml, because hashFiles silently skips a path that matches nothing and the key would then
+  # equal theirs.
+  MAVEN_CACHE_DEPENDENCY_PATH: |
+    **/pom.xml
+    .github/actions/setup-maven/action.yml
+    .github/workflows/build.yml
+
 jobs:
   release-controls:
     name: verify / release controls
@@ -56,13 +71,14 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
 
       - name: Build
         run: mvn -B -ntp -P!quality-gates-all -DskipTests install
 
       - name: Prime Maven test cache
         run: |
-          mvn -B -ntp -P!quality-gates-all,quality-gate-spotbugs,quality-gate-cognitive -DskipTests -DincludePluginDependencies=true org.apache.maven.plugins:maven-dependency-plugin:3.11.0:go-offline
+          mvn -B -ntp -P!quality-gates-all,quality-gate-spotbugs,quality-gate-cognitive,release -DskipTests -DincludePluginDependencies=true org.apache.maven.plugins:maven-dependency-plugin:3.11.0:go-offline
           junit_version="$(mvn -B -ntp -N -P!quality-gates-all help:evaluate -Dexpression=junit.version -q -DforceStdout | tail -n 1)"
           surefire_version="$(mvn -B -ntp -N -P!quality-gates-all help:evaluate -Dexpression=maven.surefire.plugin.version -q -DforceStdout | tail -n 1)"
           for version_variable in junit_version surefire_version; do
@@ -103,6 +119,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -145,6 +163,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -188,6 +208,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -226,6 +248,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -264,6 +288,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -326,6 +352,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -367,6 +395,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -405,6 +435,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -443,6 +475,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -481,6 +515,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -526,6 +562,8 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -562,6 +600,8 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -598,6 +638,8 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -640,6 +682,8 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -675,6 +719,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -707,6 +753,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -739,6 +787,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -777,6 +827,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Download Maven repository
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -831,6 +883,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
           server-id: central
           server-username-env-var: MAVEN_CENTRAL_TOKEN_USERNAME
           server-password-env-var: MAVEN_CENTRAL_TOKEN_PASSWORD
@@ -947,8 +1001,8 @@ jobs:
         # Maven 3.10 (Resolver 2) records cached artifacts under the repository ID plus a URL
         # hash, which Maven 3.9 (Resolver 1.9) does not accept. With the cache every other job
         # fills, Maven 3.9 would verify each cached artifact against Maven Central again (#270).
-        # Hashing the setup-maven action as well gives the Maven 3.9 legs a cache key of their own;
-        # the Maven 3.10 legs leave cache-dependency-path empty and share the default key.
+        # Hashing only the POMs and the setup-maven action gives the Maven 3.9 legs a cache key of
+        # their own, which they save themselves. The Maven 3.10 legs restore the shared cache read-only.
         include:
           - maven: "3.9.16"
             cache-dependency-path: |
@@ -966,7 +1020,8 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
-          cache-dependency-path: ${{ matrix.cache-dependency-path }}
+          cache-dependency-path: ${{ matrix.cache-dependency-path || env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: ${{ !matrix.cache-dependency-path }}
 
       - name: Install Maven ${{ matrix.maven }}
         uses: ./.github/actions/setup-maven
@@ -1021,6 +1076,8 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Set up Gradle ${{ matrix.gradle }}
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
@@ -1054,6 +1111,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: ${{ env.MAVEN_CACHE_DEPENDENCY_PATH }}
+          cache-read-only: true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
