@@ -15,8 +15,9 @@ env:
   # instead of restoring one that lacks what the new setup needs (#276). Only the build job saves
   # this cache; every other job restores it read-only, so a partial repository is never saved.
   # The Maven 3.9 compatibility legs use a different set and keep a cache of their own (#270). Only
-  # the build.yml entry tells the two apart: if this file moves, update the path, because hashFiles
-  # silently skips a path that matches nothing and the key would then equal theirs.
+  # the build.yml entry tells the two apart: if this file moves, update the path here and in
+  # release.yml, because hashFiles silently skips a path that matches nothing and the key would then
+  # equal theirs.
   MAVEN_CACHE_DEPENDENCY_PATH: |
     **/pom.xml
     .github/actions/setup-maven/action.yml
