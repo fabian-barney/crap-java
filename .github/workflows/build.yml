@@ -14,7 +14,9 @@ env:
   # the build job resolves and primes. A Maven upgrade or a priming change then starts a fresh cache
   # instead of restoring one that lacks what the new setup needs (#276). Only the build job saves
   # this cache; every other job restores it read-only, so a partial repository is never saved.
-  # The Maven 3.9 compatibility legs use a different set and keep a cache of their own (#270).
+  # The Maven 3.9 compatibility legs use a different set and keep a cache of their own (#270). Only
+  # the build.yml entry tells the two apart: if this file moves, update the path, because hashFiles
+  # silently skips a path that matches nothing and the key would then equal theirs.
   MAVEN_CACHE_DEPENDENCY_PATH: |
     **/pom.xml
     .github/actions/setup-maven/action.yml
@@ -75,7 +77,7 @@ jobs:
 
       - name: Prime Maven test cache
         run: |
-          mvn -B -ntp -P!quality-gates-all,quality-gate-spotbugs,quality-gate-cognitive -DskipTests -DincludePluginDependencies=true org.apache.maven.plugins:maven-dependency-plugin:3.11.0:go-offline
+          mvn -B -ntp -P!quality-gates-all,quality-gate-spotbugs,quality-gate-cognitive,release -DskipTests -DincludePluginDependencies=true org.apache.maven.plugins:maven-dependency-plugin:3.11.0:go-offline
           junit_version="$(mvn -B -ntp -N -P!quality-gates-all help:evaluate -Dexpression=junit.version -q -DforceStdout | tail -n 1)"
           surefire_version="$(mvn -B -ntp -N -P!quality-gates-all help:evaluate -Dexpression=maven.surefire.plugin.version -q -DforceStdout | tail -n 1)"
           for version_variable in junit_version surefire_version; do
