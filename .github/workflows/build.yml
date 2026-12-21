@@ -103,8 +103,8 @@ jobs:
     name: build / Gradle plugin dependencies
     runs-on: ubuntu-latest
 
-    # The only job that resolves the gradle-plugin build's dependencies from Maven Central and saves
-    # them; the jobs that build the plugin restore that cache and run offline (#278).
+    # The only job that saves the gradle-plugin build's dependency cache. The jobs that build the
+    # plugin restore it and run Gradle offline where the workflow owns the command (#278).
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -348,8 +348,9 @@ jobs:
           fi
           echo "CLI_JAR=${filtered[0]}" >> "$GITHUB_ENV"
 
-      # The crap-java CLI builds the Gradle command itself, so this gate cannot add --offline; the
-      # restored cache still keeps its Gradle build from resolving anything from Maven Central.
+      # The crap-java CLI builds the Gradle command itself, so this gate cannot add --offline. Its
+      # Gradle build and the TestKit builds in the plugin's tests read the restored cache; only
+      # artifacts the cache lacks still come from Maven Central.
       - name: Restore Gradle plugin dependencies
         uses: ./.github/actions/gradle-plugin-dependencies
         with:
