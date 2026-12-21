@@ -15,6 +15,7 @@ import org.gradle.jvm.tasks.Jar
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.gradle.plugins.signing.Sign
+import org.gradle.testing.jacoco.plugins.JacocoPlugin
 import org.gradle.testing.jacoco.tasks.JacocoReport
 import javax.xml.parsers.DocumentBuilderFactory
 
@@ -299,6 +300,27 @@ gradlePlugin {
                 }
             }
         }
+    }
+}
+
+// CI runs this once per dependency change, with -PqualityNullaway=true, and caches the result for
+// the jobs that build this plugin, so they work offline instead of each downloading the same
+// artifacts from Maven Central at once (#278). Running any task also resolves the build script
+// classpath; this task resolves every resolvable configuration on top of that.
+val resolvableConfigurations = configurations.matching { it.isCanBeResolved }
+tasks.register("resolveDependencies") {
+    group = "build setup"
+    description = "Resolves every resolvable configuration to prime the Gradle dependency cache."
+    notCompatibleWithConfigurationCache("Resolves configurations directly to prime the dependency cache.")
+    // The functional tests' fixture builds get JaCoCo from this plugin at Gradle's default version,
+    // not at jacoco.version, and read this cache through GRADLE_RO_DEP_CACHE, so prime that too.
+    val fixtureJacoco = project.configurations.detachedConfiguration(
+        project.dependencies.create("org.jacoco:org.jacoco.agent:${JacocoPlugin.DEFAULT_JACOCO_VERSION}"),
+        project.dependencies.create("org.jacoco:org.jacoco.ant:${JacocoPlugin.DEFAULT_JACOCO_VERSION}")
+    )
+    doLast {
+        resolvableConfigurations.forEach { it.resolve() }
+        fixtureJacoco.resolve()
     }
 }
 
