@@ -44,6 +44,8 @@ runs:
       run: |
         chmod +x gradlew
         ./gradlew --no-daemon -PqualityNullaway=true resolveDependencies
+        # resolveDependencies also primes Gradle's default JaCoCo version for the TestKit fixture builds.
+        echo "Cached JaCoCo agent versions: $(ls ~/.gradle/caches/modules-2/files-2.1/org.jacoco/org.jacoco.agent | tr '\n' ' ')"
         find ~/.gradle/caches/modules-2 -type f \( -name '*.lock' -o -name gc.properties \) -delete
         find ~/.gradle/wrapper/dists -type f -name '*.zip' -delete
 
