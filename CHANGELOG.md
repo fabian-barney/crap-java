@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0.3 - 2026-12-22
+
+### Changed
+
+- Update Jackson to 3.3.1 and JToon to 3.0.2 while retaining the Java 21
+  minimum. Refresh the third-party notices and license checks for the CLI JAR.
+- Test against Maven 3.10.3 and Gradle 9.9.4 and update the Gradle wrapper
+  distribution to 9.9.4. The minimum versions remain Maven 3.9.16 and
+  Gradle 8.14.6.
+- Update Error Prone to 2.54.0, NullAway to 0.14.4 and the SpotBugs Gradle
+  plugin to 6.5.15.
+
+### Fixed
+
+- Reduce CI failures caused by Maven Central rate limits by caching verified
+  Maven downloads and running more Maven and Gradle checks offline.
+
 ## 2.0.2 - 2026-11-15
 
 ### Changed
