@@ -53,7 +53,7 @@ jobs:
         run: bash .github/scripts/wait-for-required-check.sh
 
   publish:
-    name: Publish Release
+    name: Publish release artifacts
     needs: validate
     if: needs.validate.outputs.release == 'true'
     runs-on: ubuntu-latest
@@ -61,6 +61,9 @@ jobs:
     concurrency:
       group: release-publication
       cancel-in-progress: false
+    outputs:
+      draft_id: ${{ steps.draft.outputs.draft_id }}
+      bundle_sha256: ${{ steps.draft.outputs.bundle_sha256 }}
     permissions:
       contents: write
       id-token: write
@@ -168,6 +171,7 @@ jobs:
             "${{ steps.release.outputs.version }}"
 
       - name: Create GitHub release draft
+        id: draft
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -200,6 +204,7 @@ jobs:
           else
             gh release create "${RELEASE_TAG}" --verify-tag --draft --title "${RELEASE_TAG}" --notes-file release-notes.md
           fi
+          python3 .github/scripts/release_verification.py record
 
       - name: Publish Maven artifacts
         env:
@@ -278,38 +283,6 @@ jobs:
         shell: bash
         run: gh release upload "${RELEASE_TAG}" target/release-assets/* --clobber
 
-      - name: Verify release assets and attestations
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          verification_root="$(mktemp -d)"
-          gh release download "${RELEASE_TAG}" --dir "$verification_root"
-          diff --recursive --brief target/release-assets "$verification_root"
-          for subject in \
-            "core/target/crap-java-core-${{ steps.release.outputs.version }}.jar" \
-            "target/release-assets/crap-java-${{ steps.release.outputs.version }}.jar" \
-            "maven-plugin/target/crap-java-maven-plugin-${{ steps.release.outputs.version }}.jar" \
-            "gradle-plugin/build/libs/crap-java-gradle-plugin-${{ steps.release.outputs.version }}.jar"; do
-            gh attestation verify "$subject" --repo "$GITHUB_REPOSITORY" \
-              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
-              --source-digest "$RELEASE_COMMIT"
-            gh attestation verify "$subject" --repo "$GITHUB_REPOSITORY" \
-              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
-              --source-digest "$RELEASE_COMMIT" \
-              --predicate-type https://cyclonedx.org/bom
-          done
-
-      - name: Verify public registries
-        shell: bash
-        run: bash .github/scripts/verify-publication.sh "${{ steps.release.outputs.version }}"
-
-      - name: Publish GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: gh release edit "${RELEASE_TAG}" --draft=false --latest
-
       - name: Clean up imported GPG home
         if: always()
         shell: bash
@@ -320,3 +293,33 @@ jobs:
             && [ -f "${IMPORTED_GNUPGHOME_MARKER_PATH}" ]; then
             rm -rf "${IMPORTED_GNUPGHOME}"
           fi
+
+  verify:
+    name: Verify and finalize release
+    needs: [validate, publish]
+    if: needs.validate.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: release
+    concurrency:
+      group: release-publication
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      attestations: read
+    steps:
+      - name: Checkout release commit and signed tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          ref: ${{ needs.validate.outputs.commit }}
+
+      - name: Verify signed assets, registries and attestations before promoting the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+          RELEASE_TAG: ${{ needs.validate.outputs.tag }}
+          RELEASE_COMMIT: ${{ needs.validate.outputs.commit }}
+          RELEASE_DRAFT_ID: ${{ needs.publish.outputs.draft_id }}
+          RELEASE_BUNDLE_SHA256: ${{ needs.publish.outputs.bundle_sha256 }}
+        run: python3 .github/scripts/release_verification.py verify

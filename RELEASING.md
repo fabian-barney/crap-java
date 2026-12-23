@@ -77,12 +77,15 @@ publishing secrets.
    aligned Maven and Gradle versions, dated changelog heading, protected source,
    and absence of release collisions. It waits for `verify / required` on the
    exact merge commit.
-4. The environment-gated job imports the existing GitHub GPG secrets, verifies
-   the private-key fingerprint, creates and verifies the immutable signed
-   annotated tag, and pushes it with `GITHUB_TOKEN`.
-5. The same run creates the draft GitHub Release, publishes both registries,
-   uploads the signed bundle, verifies every target and attestation, and only
-   then publishes the draft.
+4. **Publish release artifacts** signs and verifies the immutable tag, pushes
+   it, creates the GitHub draft, publishes to both registries, creates the
+   attestations and uploads the signed bundle. It records the draft ID and
+   a checksum covering the names and contents of all 14 files.
+5. **Verify and finalize release** starts on a fresh runner at the release
+   commit. It verifies the tag, draft, signed downloads, registry entries and
+   attestations. Only then does it publish that draft as the latest release.
+   The job uses the committed public key and needs no signing or registry
+   credentials.
 
 Do not create release tags manually. Tag pushes do not trigger publication,
 and a tag already present on an initial workflow attempt is treated as an
@@ -127,6 +130,25 @@ the version is available. Close the release issue and umbrella tracker only
 after all checks pass.
 
 ## Failure recovery
+
+### Retry verification after a registry delay
+
+The registries share one 30-minute propagation window. Verification finishes
+as soon as the files are available and all checks pass. The 45-minute job
+limit leaves time for checkout, signatures, attestations and finalization.
+
+If publication succeeded and only **Verify and finalize release** failed,
+check the failing URL in the job log. Once the files are available, open the
+original **Release** run in Actions and select **Re-run failed jobs**, or run
+`gh run rerun RUN_ID --failed` with that run's ID. This gives verification a
+fresh window using the original commit, draft ID and checksum. Do not select
+**Re-run all jobs** because that would repeat publication.
+
+Investigate a signature, checksum or identity failure before retrying. An
+older retry cannot promote its draft over a newer stable tag. If GitHub
+already published the release, check the public result before taking action.
+
+### Publication failures
 
 - Before any target is public, leave the GitHub Release as a draft. For a
   transient service or credential failure, correct the external configuration
