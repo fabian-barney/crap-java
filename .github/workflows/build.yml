@@ -36,6 +36,11 @@ jobs:
         shell: bash
         run: bash .github/scripts/test-release-controls.sh
 
+      - name: Test release verification and registry retries
+        run: |
+          bash .github/scripts/test-verify-publication.sh
+          python3 .github/scripts/test-release-verification.py
+
       - name: Test deterministic SBOM normalization
         run: python3 .github/scripts/test-sbom-normalization.py
 
@@ -948,7 +953,8 @@ jobs:
       - name: Generate temporary GPG key for signing preflight
         shell: bash
         run: |
-          export GNUPGHOME="$(mktemp -d)"
+          GNUPGHOME="$(mktemp -d)"
+          export GNUPGHOME
           echo "GNUPGHOME=${GNUPGHOME}" >> "$GITHUB_ENV"
           cat > gpg-batch.txt <<EOF
           Key-Type: RSA
@@ -1181,7 +1187,8 @@ jobs:
           repository_root="${GITHUB_WORKSPACE}"
           source_date_epoch="$(git -C "$repository_root" show -s --format=%ct HEAD)"
           reproducibility_root="$(mktemp -d)"
-          export GNUPGHOME="$(mktemp -d)"
+          GNUPGHOME="$(mktemp -d)"
+          export GNUPGHOME
           export MAVEN_GPG_PASSPHRASE=reproducibility-only
           gpg --batch --pinentry-mode loopback \
             --passphrase "$MAVEN_GPG_PASSPHRASE" \

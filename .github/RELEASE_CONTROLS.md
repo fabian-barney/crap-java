@@ -8,6 +8,12 @@ committed at `.github/release-signing-key.asc`.
 Source, signature, fingerprint, and version alignment are validated before the protected `release` environment
 can expose publishing credentials. Only the environment-gated `publish` job may reference those credentials.
 
+The `verify` job shares the publication concurrency group and checks out the original commit. It uses
+the committed public key and the successful jobs' outputs to verify the signed tag, draft ID, asset
+checksums, registries and attestations. It needs `attestations: read` to check the four binaries and
+`contents: write` to read and publish the existing draft. It cannot sign artifacts or upload packages
+to either registry. See [verification recovery](../RELEASING.md#retry-verification-after-a-registry-delay).
+
 ## Accepted residual risk
 
 The Maven Central, Gradle Plugin Portal, and PGP secrets remain repository-scoped by owner decision. This is an
